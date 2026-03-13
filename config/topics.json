@@ -1,8 +1,12 @@
-{
+﻿{
   "edition_title": "Le Journal du Jour",
   "locale": "fr-FR",
   "model": "gpt-5.1",
   "openai_api_key": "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",
+  "structured_outputs": true,
+  "debug": true,
+  "debug_dir": "data/debug",
+  "max_output_tokens": 1600,
   "use_web_search": true,
   "default_mode": "short",
   "modes": {
@@ -10,11 +14,8 @@
     "long": { "items_per_topic": 6, "summary_sentences": 3 }
   },
   "topics": [
-    { "name": "France", "query": "politique, société, économie", "mode": "long" },
-    { "name": "Monde", "query": "géopolitique, diplomatie" },
-    { "name": "Économie", "query": "entreprises, marchés, conjoncture" },
-    { "name": "Technologie", "query": "IA, innovations, cybersécurité", "mode": "long" },
-    { "name": "Culture", "query": "cinéma, musique, littérature" }
+    { "name": "France", "query": "politique, société, économie", "mode": "short" },
+    { "name": "Veille technologique", "query": "Veille technologique, IA, programmation", "mode": "long" }
   ],
   "output": {
     "public_dir": "public",

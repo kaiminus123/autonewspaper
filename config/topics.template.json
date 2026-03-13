@@ -1,0 +1,33 @@
+﻿{
+  "edition_title": "Le Journal du Jour",
+  "locale": "fr-FR",
+  "model": "gpt-5.1",
+  "openai_api_key": "",
+  "structured_outputs": true,
+  "debug": false,
+  "debug_dir": "data/debug",
+  "max_output_tokens": 1600,
+  "use_web_search": true,
+  "default_mode": "short",
+  "modes": {
+    "short": { "items_per_topic": 4, "summary_sentences": 1 },
+    "long": { "items_per_topic": 6, "summary_sentences": 3 }
+  },
+  "topics": [
+    { "name": "France", "query": "politique, société, économie", "mode": "long" }
+  ],
+  "output": {
+    "public_dir": "public",
+    "editions_dir": "public/editions",
+    "data_dir": "data/editions",
+    "index_file": "public/index.html",
+    "editions_index": "data/editions.json"
+  }
+}
+
+
+
+
+
+
+

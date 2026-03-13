@@ -1,4 +1,4 @@
-import json
+﻿import json
 import os
 from datetime import datetime
 from pathlib import Path
@@ -25,7 +25,7 @@ MONTHS_FR = [
 
 
 def load_config():
-    with CONFIG_PATH.open("r", encoding="utf-8") as f:
+    with CONFIG_PATH.open("r", encoding="utf-8-sig") as f:
         return json.load(f)
 
 
@@ -48,7 +48,26 @@ def escape_html(text):
     )
 
 
+def fix_mojibake(text):
+    if not text:
+        return text
+    suspects = ["Ã", "â€™", "â€œ", "â€", "Â"]
+    if not any(s in text for s in suspects):
+        return text
+    try:
+        candidate = text.encode("latin-1", errors="ignore").decode("utf-8", errors="ignore")
+    except Exception:
+        return text
+    if candidate and candidate.count("Ã") < text.count("Ã"):
+        return candidate
+    return text
+
+
+
+
 def extract_json(text):
+    if not text:
+        raise ValueError("Réponse vide, impossible de parser le JSON.")
     text = text.strip()
     try:
         return json.loads(text)
@@ -60,20 +79,19 @@ def extract_json(text):
         return json.loads(text[start : end + 1])
 
 
+def save_debug(cfg, edition_date, topic_name, payload):
+    if not cfg.get("debug"):
+        return
+    debug_dir = Path(cfg.get("debug_dir", "data/debug"))
+    debug_dir.mkdir(parents=True, exist_ok=True)
+    safe_topic = "".join(c for c in topic_name.lower().replace(" ", "_") if c.isalnum() or c == "_")
+    filename = f"{edition_date}_{safe_topic}.json"
+    path = debug_dir / filename
+    with path.open("w", encoding="utf-8") as f:
+        json.dump(payload, f, ensure_ascii=False, indent=2)
+
+
 def build_prompt(topic_name, topic_query, items_per_topic, summary_sentences, edition_date):
-    schema = {
-        "topic": topic_name,
-        "generated_at": edition_date,
-        "items": [
-            {
-                "headline": "",
-                "summary": "",
-                "source": "",
-                "source_url": "",
-                "published_date": "",
-            }
-        ],
-    }
     return (
         "Tu es un rédacteur en chef. Tu dois retourner uniquement du JSON strict, sans texte autour. "
         "Utilise des sources réelles et récentes. "
@@ -81,9 +99,41 @@ def build_prompt(topic_name, topic_query, items_per_topic, summary_sentences, ed
         "Langue: français.\n\n"
         f"Sujet: {topic_name}. Détails: {topic_query}.\n"
         f"Nombre d'articles: {items_per_topic}. Date d'édition: {edition_date}.\n\n"
-        "Schéma JSON attendu:\n"
-        + json.dumps(schema, ensure_ascii=False, indent=2)
+        "Schéma attendu: {topic, generated_at, items:[{headline, summary, source, source_url, published_date}]}."
     )
+
+
+def build_json_schema():
+    return {
+        "type": "object",
+        "additionalProperties": False,
+        "required": ["topic", "generated_at", "items"],
+        "properties": {
+            "topic": {"type": "string"},
+            "generated_at": {"type": "string"},
+            "items": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "additionalProperties": False,
+                    "required": [
+                        "headline",
+                        "summary",
+                        "source",
+                        "source_url",
+                        "published_date",
+                    ],
+                    "properties": {
+                        "headline": {"type": "string"},
+                        "summary": {"type": "string"},
+                        "source": {"type": "string"},
+                        "source_url": {"type": "string"},
+                        "published_date": {"type": "string"},
+                    },
+                },
+            },
+        },
+    }
 
 
 def resolve_topic_settings(cfg, topic):
@@ -106,11 +156,12 @@ def fetch_topic(client, cfg, topic, edition_date):
         edition_date=edition_date,
     )
 
-    tools = [{"type": "web_search"}] if cfg.get("use_web_search", False) else None
+    use_web_search = cfg.get("use_web_search", False)
+    tools = [{"type": "web_search"}] if use_web_search else None
 
-    response = client.responses.create(
-        model=cfg["model"],
-        input=[
+    base_request = {
+        "model": cfg["model"],
+        "input": [
             {
                 "role": "system",
                 "content": "Tu produis des réponses fiables et factuelles.",
@@ -120,16 +171,106 @@ def fetch_topic(client, cfg, topic, edition_date):
                 "content": prompt,
             },
         ],
-        tools=tools,
-        max_output_tokens=900,
-    )
+        "tools": tools,
+        "max_output_tokens": cfg.get("max_output_tokens", 900),
+    }
 
-    data = extract_json(response.output_text)
+    last_request = base_request
+    if use_web_search:
+        response = client.responses.create(**base_request)
+        raw_text = response.output_text
+        format_request = {
+            "model": cfg["model"],
+            "input": [
+                {
+                    "role": "system",
+                    "content": "Tu es un formateur JSON strict. Tu dois retourner uniquement du JSON valide.",
+                },
+                {
+                    "role": "user",
+                    "content": (
+                        "À partir du contenu ci-dessous, reconstruis le JSON attendu. "
+                        "Ne change pas les faits, conserve les sources et dates. "
+                        "Ne retourne rien d'autre que du JSON strict.\n\n"
+                        + raw_text
+                    ),
+                },
+            ],
+            "max_output_tokens": cfg.get("max_output_tokens", 900),
+        }
+        try:
+            format_request["text"] = {
+                "format": {
+                    "type": "json_schema",
+                    "schema": build_json_schema(),
+                    "strict": True,
+                }
+            }
+            response = client.responses.create(**format_request)
+        except Exception:
+            format_request["text"] = {"format": {"type": "json_object"}}
+            response = client.responses.create(**format_request)
+        last_request = format_request
+        raw_text = response.output_text
+    else:
+        request = dict(base_request)
+        if cfg.get("structured_outputs", True):
+            request["text"] = {
+                "format": {
+                    "type": "json_schema",
+                    "schema": build_json_schema(),
+                    "strict": True,
+                }
+            }
+        try:
+            response = client.responses.create(**request)
+        except Exception:
+            try:
+                request["text"] = {"format": {"type": "json_object"}}
+                response = client.responses.create(**request)
+            except Exception:
+                save_debug(
+                    cfg,
+                    edition_date,
+                    topic["name"],
+                    {
+                        "error": "Structured outputs and json_object both failed. Check model support.",
+                        "request": request,
+                    },
+                )
+                raise
+        raw_text = response.output_text
+        last_request = request
+    try:
+        data = extract_json(raw_text)
+    except Exception as exc:
+        save_debug(
+            cfg,
+            edition_date,
+            topic["name"],
+            {
+                "error": str(exc),
+                "request": last_request,
+                "response_text": raw_text,
+            },
+        )
+        raise
+
     data["_mode"] = mode_name
+    save_debug(
+        cfg,
+        edition_date,
+        topic["name"],
+        {
+            "request": base_request,
+            "response_text": raw_text,
+            "parsed": data,
+        },
+    )
     return data
 
 
-def render_edition_html(edition, all_editions, is_index=False):
+def render_edition_html(edition, all_editions, cfg, is_index=False):
     date_str = edition["date_human"]
     title = edition["title"]
     asset_prefix = "assets" if is_index else "../assets"
@@ -139,9 +280,9 @@ def render_edition_html(edition, all_editions, is_index=False):
     for section in edition["sections"]:
         items_html = []
         for item in section["items"]:
-            headline = escape_html(item.get("headline", ""))
-            summary = escape_html(item.get("summary", ""))
-            source = escape_html(item.get("source", ""))
+            headline = escape_html(fix_mojibake(item.get("headline", "")))
+            summary = escape_html(fix_mojibake(item.get("summary", "")))
+            source = escape_html(fix_mojibake(item.get("source", "")))
             source_url = escape_html(item.get("source_url", ""))
             published_date = escape_html(item.get("published_date", ""))
             meta_parts = [p for p in [source, published_date] if p]
@@ -166,7 +307,7 @@ def render_edition_html(edition, all_editions, is_index=False):
             [
                 "<section class=\"section\">",
                 f"  <div class=\"kicker\">Dossier</div>",
-                f"  <h2>{escape_html(section['name'])}</h2>",
+                f"  <h2>{escape_html(fix_mojibake(section['name']))}</h2>",
                 "\n".join(items_html),
                 "</section>",
             ]
@@ -272,11 +413,11 @@ def main():
     with index_path.open("w", encoding="utf-8") as f:
         json.dump(editions_index, f, ensure_ascii=False, indent=2)
 
-    edition_html = render_edition_html(edition, editions_index, is_index=False)
+    edition_html = render_edition_html(edition, editions_index, cfg, is_index=False)
     edition_file = Path(output["editions_dir"]) / f"{date_iso}.html"
     edition_file.write_text(edition_html, encoding="utf-8")
 
-    index_html = render_edition_html(edition, editions_index, is_index=True)
+    index_html = render_edition_html(edition, editions_index, cfg, is_index=True)
     Path(output["index_file"]).write_text(index_html, encoding="utf-8")
 
     print(f"Edition générée: {edition_file}")
@@ -284,3 +425,9 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+
+
+
+

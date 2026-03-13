@@ -1,2 +1,5 @@
 ﻿.idea/
 config/topics.json
+data/
+public/editions/
+public/index.html

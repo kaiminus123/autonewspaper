@@ -25,6 +25,12 @@ $env:OPENAI_API_KEY="YOUR_KEY"
 
 `config/topics.json`
 
+If you are starting fresh, copy the template first:
+
+```bash
+cp config/topics.template.json config/topics.json
+```
+
 4) Generate today's edition
 
 ```bash
@@ -51,6 +57,7 @@ You can control the length per topic with modes in `config/topics.json`.
 ```
 
 You can also override per topic with `items_per_topic` or `summary_sentences`.
+
 
 ## Daily scheduler (Windows)
 
