@@ -1,4 +1,4 @@
-﻿param(
+param(
     [string]$Time = "07:00",
     [string]$TaskName = "VibeAutoNewspaper"
 )
