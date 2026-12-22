@@ -11,10 +11,7 @@ MONTHS = [
     "janvier", "février", "mars", "avril", "mai", "juin",
     "juillet", "août", "septembre", "octobre", "novembre", "décembre",
 ]  # fmt: skip
-FONTS = (
-    "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600"
-    "&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400&display=swap"
-)
+FONTS = "https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap"
 
 
 def format_date(day):
@@ -67,7 +64,7 @@ class Page:
 
     def article(self, item, kind, heading="h3", kicker=""):
         sizes = {
-            "lead": "(max-width: 760px) 100vw, 720px",
+            "lead": "(max-width: 1240px) 100vw, 1240px",
             "feature": "(max-width: 760px) 100vw, 560px",
             "card half": "(max-width: 560px) 100vw, 560px",
         }.get(kind, "(max-width: 760px) 100vw, 360px")
