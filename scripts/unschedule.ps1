@@ -1,6 +1,7 @@
 param(
-    [string]$TaskName = "VibeAutoNewspaper"
+    [string]$TaskName = "AutoNewspaper"
 )
+$ErrorActionPreference = "Stop"
 
-schtasks /Delete /TN $TaskName /F
-Write-Host "Tâche supprimée: $TaskName"
+Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false
+Write-Host "Tache supprimee : $TaskName"

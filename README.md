@@ -1,120 +1,83 @@
-﻿# vibe-autonewspaper
-Automatic daily newspaper script about various subjects
+# autonewspaper
 
-## Usage
+Un journal quotidien sur les sujets qui t'intéressent, fabriqué à partir des flux RSS de la presse française.
+**Gratuit : pas d'IA, pas de clé d'API, pas de compte.**
 
-1) Install dependencies
+## Démarrer (Windows)
 
-```bash
-pip install -r requirements.txt
-```
+Double-clique sur `journal.bat`. La première fois, il installe ce qu'il faut (Python 3.11 ou plus récent requis),
+puis il génère l'édition du jour et l'ouvre dans le navigateur.
 
-2) Set your OpenAI API key
+Pour choisir tes sujets, copie `config/topics.template.json` vers `config/topics.json` et modifie-le.
 
-Option A — in config file:
-
-Edit `config/topics.json` and set `openai_api_key`.
-
-Option B — environment variable (Windows PowerShell)
-
-```powershell
-$env:OPENAI_API_KEY="YOUR_KEY"
-```
-
-3) Edit topics and settings
-
-`config/topics.json`
-
-If you are starting fresh, copy the template first:
-
-```bash
-cp config/topics.template.json config/topics.json
-```
-
-4) Generate today's edition
-
-```bash
-python scripts/generate.py
-```
-
-The latest edition is written to `public/index.html` and an archive is stored in `public/editions/`.
-The raw data for each edition is stored in `data/editions/`.
-
-## Modes (short/long)
-
-You can control the length per topic with modes in `config/topics.json`.
+## Choisir ses sujets
 
 ```json
-"default_mode": "short",
-"modes": {
-  "short": { "items_per_topic": 4, "summary_sentences": 1 },
-  "long": { "items_per_topic": 6, "summary_sentences": 3 }
-},
 "topics": [
-  { "name": "France", "query": "politique, société, économie", "mode": "long" },
-  { "name": "Monde", "query": "géopolitique, diplomatie" }
+  { "name": "France", "categories": ["politique", "societe", "economie"], "mode": "long" },
+  { "name": "Vélo", "keywords": ["vélo", "cyclisme"], "exclude": ["dopage"] },
+  { "name": "Mon blog préféré", "feeds": ["https://exemple.fr/feed"] }
 ]
 ```
 
-You can also override per topic with `items_per_topic` or `summary_sentences`.
+| Réglage | Effet |
+| --- | --- |
+| `categories` | Rubriques du catalogue : `une`, `politique`, `societe`, `economie`, `monde`, `tech`, `ia`, `programmation`, `sciences`, `sante`, `environnement`, `sport`, `culture`, `cinema`, `jeux-video` |
+| `keywords` | Mots cherchés dans toutes les sources et dans Bing Actualités. Accents et pluriels sont ignorés |
+| `feeds` | Tes propres flux RSS ou Atom |
+| `exclude` | Mots qui écartent un article s'ils sont dans le titre (aussi possible pour tout le journal) |
+| `mode` | `short` ou `long`, à définir dans `modes` : nombre d'articles et de phrases par résumé |
 
+Ces réglages se combinent. Les réglages généraux sont `edition_title`, `max_age_hours` (fraîcheur souhaitée, 36 h par
+défaut, élargie si un sujet manque d'articles) et `keep_images_days` (durée de conservation des photos, 0 = toujours).
 
-## Daily scheduler (Windows)
+L'ancien réglage `query` fonctionne encore. Les réglages liés à OpenAI sont ignorés.
 
-Create a daily task at 07:00:
+Les sources de chaque rubrique sont dans `config/sources.json`.
+
+## Comment les articles sont choisis
+
+1. Tous les flux sont lus en parallèle.
+2. Les articles qui parlent du même événement sont regroupés : plus il y a de rédactions, plus le sujet monte.
+3. La fraîcheur et tes mots-clés complètent la note. Un même média ou un même feuilleton ne peut pas tout occuper.
+4. Les articles déjà parus dans les quatre derniers jours ne reviennent pas.
+
+Le résumé est le chapô écrit par la rédaction, jamais un texte inventé.
+
+La photo est celle que le média publie avec l'article. Elle est téléchargée, contrôlée (taille, logos, visuels génériques
+répétés), puis gardée dans `public/images/`. Sans bonne photo, l'article s'affiche en texte seul.
+
+## Commandes
 
 ```powershell
-.\scripts\schedule.ps1 -Time "07:00" -TaskName "VibeAutoNewspaper"
+.venv\Scripts\python -m journal                # générer l'édition du jour
+.venv\Scripts\python -m journal --open         # ... et l'ouvrir
+.venv\Scripts\python -m journal --render-only  # refaire les pages après une modification du style
+.venv\Scripts\python -m journal --check        # tester toutes les sources
+.venv\Scripts\python -m unittest               # lancer les tests
 ```
 
-Remove the task:
+Le résultat est dans `public/index.html`, les archives dans `public/editions/`, les données dans `data/editions/`
+et le compte rendu des exécutions dans `data/journal.log`.
+
+## Tous les matins
 
 ```powershell
-.\scripts\unschedule.ps1 -TaskName "VibeAutoNewspaper"
+powershell -ExecutionPolicy Bypass -File scripts\schedule.ps1 -Time "07:00"
+powershell -ExecutionPolicy Bypass -File scripts\unschedule.ps1
 ```
 
-Make sure the task can access your `OPENAI_API_KEY` environment variable. If you want it persisted at user level:
+Si le PC est éteint à l'heure prévue, l'édition se fait au démarrage suivant.
 
-```powershell
-setx OPENAI_API_KEY "YOUR_KEY"
-```
-
-## Linux usage
-
-1) Install dependencies
+Sous Linux ou macOS :
 
 ```bash
-pip install -r requirements.txt
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/python -m journal
+# crontab -e
+0 7 * * * /chemin/autonewspaper/.venv/bin/python /chemin/autonewspaper/scripts/generate.py
 ```
 
-2) Set your OpenAI API key
+## Usage personnel
 
-Option A — in config file:
-
-Edit `config/topics.json` and set `openai_api_key`.
-
-Option B — environment variable:
-
-```bash
-export OPENAI_API_KEY="YOUR_KEY"
-```
-
-3) Generate today's edition
-
-```bash
-python3 scripts/generate.py
-```
-
-### Daily scheduler (Linux cron)
-
-Edit your crontab:
-
-```bash
-crontab -e
-```
-
-Run every day at 07:00:
-
-```cron
-0 7 * * * /usr/bin/env OPENAI_API_KEY="YOUR_KEY" python3 /path/to/vibe-autonewspaper/scripts/generate.py
-```
+Les titres, chapôs et photos appartiennent aux médias cités. Ne mets pas le dossier `public/` en ligne.

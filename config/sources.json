@@ -1,0 +1,166 @@
+{
+  "une": {
+    "label": "À la une",
+    "show_label": false,
+    "aliases": ["actualité", "actualités", "actu", "france", "général"],
+    "feeds": [
+      { "name": "Franceinfo", "url": "https://www.franceinfo.fr/titres.rss" },
+      { "name": "Le Monde", "url": "https://www.lemonde.fr/rss/une.xml" },
+      { "name": "Libération", "url": "https://www.liberation.fr/arc/outboundfeeds/rss-all/?outputType=xml" },
+      { "name": "France 24", "url": "https://www.france24.com/fr/rss" },
+      { "name": "La Dépêche", "url": "https://www.ladepeche.fr/rss.xml" },
+      { "name": "Sud Ouest", "url": "https://www.sudouest.fr/rss.xml" }
+    ]
+  },
+  "politique": {
+    "label": "Politique",
+    "aliases": ["vie politique", "gouvernement"],
+    "feeds": [
+      { "name": "Le Monde", "url": "https://www.lemonde.fr/politique/rss_full.xml" },
+      { "name": "Franceinfo", "url": "https://www.franceinfo.fr/politique.rss" },
+      { "name": "Le Figaro", "url": "https://www.lefigaro.fr/rss/figaro_politique.xml" },
+      { "name": "20 Minutes", "url": "https://www.20minutes.fr/feeds/rss-politique.xml" },
+      { "name": "Public Sénat", "url": "https://www.publicsenat.fr/feed" },
+      { "name": "BFM TV", "url": "https://www.bfmtv.com/rss/politique/", "weight": -0.8 }
+    ]
+  },
+  "societe": {
+    "label": "Société",
+    "aliases": ["faits de société"],
+    "feeds": [
+      { "name": "Le Monde", "url": "https://www.lemonde.fr/societe/rss_full.xml" },
+      { "name": "Franceinfo", "url": "https://www.franceinfo.fr/societe.rss" },
+      { "name": "RFI", "url": "https://www.rfi.fr/fr/france/rss" },
+      { "name": "20 Minutes", "url": "https://www.20minutes.fr/feeds/rss-societe.xml" },
+      { "name": "L'Humanité", "url": "https://www.humanite.fr/feed" },
+      { "name": "The Conversation", "url": "https://theconversation.com/fr/articles.atom" }
+    ]
+  },
+  "economie": {
+    "label": "Économie",
+    "aliases": ["éco", "entreprises", "finance", "business"],
+    "feeds": [
+      { "name": "Le Monde", "url": "https://www.lemonde.fr/economie/rss_full.xml" },
+      { "name": "Franceinfo", "url": "https://www.franceinfo.fr/economie.rss" },
+      { "name": "Le Figaro", "url": "https://www.lefigaro.fr/rss/figaro_economie.xml" },
+      { "name": "La Tribune", "url": "https://www.latribune.fr/feed.xml" },
+      { "name": "Challenges", "url": "https://www.challenges.fr/rss.xml" },
+      { "name": "BFM TV", "url": "https://www.bfmtv.com/rss/economie/", "weight": -0.8 }
+    ]
+  },
+  "monde": {
+    "label": "Monde",
+    "aliases": ["international", "géopolitique", "diplomatie"],
+    "feeds": [
+      { "name": "Le Monde", "url": "https://www.lemonde.fr/international/rss_full.xml" },
+      { "name": "Franceinfo", "url": "https://www.franceinfo.fr/monde.rss" },
+      { "name": "RFI", "url": "https://www.rfi.fr/fr/monde/rss" },
+      { "name": "France 24", "url": "https://www.france24.com/fr/europe/rss" },
+      { "name": "Le Figaro", "url": "https://www.lefigaro.fr/rss/figaro_international.xml" },
+      { "name": "Courrier international", "url": "https://www.courrierinternational.com/feed/all/rss.xml" }
+    ]
+  },
+  "tech": {
+    "label": "Tech",
+    "aliases": ["technologie", "technologies", "veille technologique", "high-tech", "numérique", "informatique"],
+    "feeds": [
+      { "name": "Next", "url": "https://next.ink/feed/" },
+      { "name": "Numerama", "url": "https://www.numerama.com/feed/" },
+      { "name": "Le Monde Pixels", "url": "https://www.lemonde.fr/pixels/rss_full.xml" },
+      { "name": "Le Monde Informatique", "url": "https://www.lemondeinformatique.fr/flux-rss/thematique/toutes-les-actualites/rss.xml" },
+      { "name": "Siècle Digital", "url": "https://siecledigital.fr/feed/" },
+      { "name": "ZDNet", "url": "https://www.zdnet.fr/feeds/rss/actualites/" },
+      { "name": "Clubic", "url": "https://www.clubic.com/feed/news.rss" },
+      { "name": "01net", "url": "https://www.01net.com/feed/" },
+      { "name": "Frandroid", "url": "https://www.frandroid.com/feed" },
+      { "name": "BFM Tech", "url": "https://www.bfmtv.com/rss/tech/", "weight": -0.8 }
+    ]
+  },
+  "ia": {
+    "label": "IA",
+    "aliases": ["intelligence artificielle", "ai"],
+    "feeds": [
+      { "name": "ActuIA", "url": "https://www.actuia.com/feed/" }
+    ],
+    "match": ["IA", "intelligence artificielle", "ChatGPT", "OpenAI", "Anthropic", "Claude", "Gemini", "Mistral AI", "LLM", "IA générative", "agent IA"],
+    "search": ["intelligence artificielle"]
+  },
+  "programmation": {
+    "label": "Programmation",
+    "aliases": ["développement", "dev", "code", "logiciel libre", "open source"],
+    "feeds": [
+      { "name": "Developpez.com", "url": "https://www.developpez.com/index/rss" },
+      { "name": "LinuxFr", "url": "https://linuxfr.org/news.atom" },
+      { "name": "Korben", "url": "https://korben.info/feed" }
+    ],
+    "match": ["développeur", "programmation", "open source", "GitHub", "Linux", "Python", "JavaScript", "TypeScript", "Rust", "langage de programmation"],
+    "search": []
+  },
+  "sciences": {
+    "label": "Sciences",
+    "aliases": ["science"],
+    "feeds": [
+      { "name": "Sciences et Avenir", "url": "https://www.sciencesetavenir.fr/rss.xml" },
+      { "name": "Futura", "url": "https://www.futura-sciences.com/rss/actualites.xml" },
+      { "name": "Le Monde", "url": "https://www.lemonde.fr/sciences/rss_full.xml" },
+      { "name": "Franceinfo", "url": "https://www.franceinfo.fr/sciences.rss" },
+      { "name": "RFI", "url": "https://www.rfi.fr/fr/science/rss" }
+    ]
+  },
+  "sante": {
+    "label": "Santé",
+    "aliases": ["médecine"],
+    "feeds": [
+      { "name": "Franceinfo", "url": "https://www.franceinfo.fr/sante.rss" }
+    ],
+    "match": ["santé", "médecin", "hôpital", "vaccin", "maladie", "cancer"],
+    "search": ["santé publique"]
+  },
+  "environnement": {
+    "label": "Environnement",
+    "aliases": ["écologie", "planète"],
+    "feeds": [
+      { "name": "Vert", "url": "https://vert.eco/feed" },
+      { "name": "Le Monde", "url": "https://www.lemonde.fr/planete/rss_full.xml" },
+      { "name": "Franceinfo", "url": "https://www.franceinfo.fr/environnement.rss" },
+      { "name": "20 Minutes", "url": "https://www.20minutes.fr/feeds/rss-planete.xml" }
+    ]
+  },
+  "sport": {
+    "label": "Sport",
+    "aliases": ["sports"],
+    "feeds": [
+      { "name": "L'Équipe", "url": "https://dwh.lequipe.fr/api/edito/rss?path=/" },
+      { "name": "Franceinfo", "url": "https://www.franceinfo.fr/sports.rss" },
+      { "name": "Le Monde", "url": "https://www.lemonde.fr/sport/rss_full.xml" },
+      { "name": "Le Figaro", "url": "https://www.lefigaro.fr/rss/figaro_sport.xml" },
+      { "name": "20 Minutes", "url": "https://www.20minutes.fr/feeds/rss-sport.xml" }
+    ]
+  },
+  "culture": {
+    "label": "Culture",
+    "aliases": ["arts"],
+    "feeds": [
+      { "name": "Télérama", "url": "https://www.telerama.fr/rss/une.xml" },
+      { "name": "Le Monde", "url": "https://www.lemonde.fr/culture/rss_full.xml" },
+      { "name": "Franceinfo", "url": "https://www.franceinfo.fr/culture.rss" },
+      { "name": "Le Figaro", "url": "https://www.lefigaro.fr/rss/figaro_culture.xml" }
+    ]
+  },
+  "cinema": {
+    "label": "Cinéma",
+    "aliases": ["film", "films"],
+    "feeds": [
+      { "name": "AlloCiné", "url": "https://www.allocine.fr/rss/news.xml" },
+      { "name": "Le Monde", "url": "https://www.lemonde.fr/cinema/rss_full.xml" }
+    ]
+  },
+  "jeux-video": {
+    "label": "Jeux vidéo",
+    "aliases": ["jeux vidéo", "jeu vidéo", "gaming"],
+    "feeds": [
+      { "name": "Gamekult", "url": "https://www.gamekult.com/feed.xml" },
+      { "name": "Jeuxvideo.com", "url": "https://www.jeuxvideo.com/rss/rss-news.xml" }
+    ]
+  }
+}
