@@ -1,5 +1,5 @@
 param(
-    [string]$TaskName = "AutoNewspaper"
+    [string]$TaskName = "Autonewspaper"
 )
 $ErrorActionPreference = "Stop"
 

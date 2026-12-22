@@ -1,4 +1,4 @@
-# autonewspaper
+# Autonewspaper
 
 Un journal quotidien sur les sujets qui t'intéressent, fabriqué à partir des flux RSS de la presse française.
 **Gratuit : pas d'IA, pas de clé d'API, pas de compte.**
@@ -75,7 +75,7 @@ Sous Linux ou macOS :
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python -m journal
 # crontab -e
-0 7 * * * /chemin/autonewspaper/.venv/bin/python /chemin/autonewspaper/scripts/generate.py
+0 7 * * * /chemin/Autonewspaper/.venv/bin/python /chemin/Autonewspaper/scripts/generate.py
 ```
 
 ## Usage personnel

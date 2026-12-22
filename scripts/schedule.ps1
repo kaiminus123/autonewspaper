@@ -3,7 +3,7 @@
 param(
     [ValidatePattern('^\d{1,2}:\d{2}$')]
     [string]$Time = "07:00",
-    [string]$TaskName = "AutoNewspaper"
+    [string]$TaskName = "Autonewspaper"
 )
 $ErrorActionPreference = "Stop"
 
